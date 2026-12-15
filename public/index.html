@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bibliotheke · Gestão da biblioteca</title>
+<meta name="description" content="Sistema de biblioteca para estudantes e leitores: acervo, empréstimos com prazo, recomendações e fontes confiáveis de estudo.">
+<style>
+:root{--navy:#0b2b3d;--navy2:#133b52;--acc:#f5c542;--bg:#f4f6f8;--card:#fff;--tx:#14232e;--mu:#6b7a86;--bd:#e4e8ec;--ok:#2e9d6b;--bad:#d24b4b;--r:14px}
+[data-t=dark]{--bg:#0e1d25;--card:#16303d;--tx:#e8eef2;--mu:#93a6b3;--bd:#24465a}
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+h1,h2,h3,.serif{font-family:Georgia,"Times New Roman",serif;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;font:600 26px Georgia,serif}
+.logo svg{width:30px;height:30px}
+#auth{min-height:100vh;display:grid;grid-template-columns:1fr 1fr}
+.auth-l{background:var(--navy);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between}
+.auth-l h1{font-size:38px;line-height:1.15;max-width:420px}
+.auth-l p{color:#a9c0cf;max-width:380px;margin-top:14px}
+.auth-r{display:grid;place-items:center;padding:32px;background:var(--card)}
+.auth-r form{width:100%;max-width:360px;display:grid;gap:14px}
+label{display:grid;gap:5px;font-size:13px;color:var(--mu)}
+input,select,textarea{padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);width:100%}
+.btn{background:var(--navy);color:#fff;border:0;padding:10px 18px;border-radius:10px;font-weight:600}
+.btn.acc{background:var(--acc);color:#1b1b1b}
+.btn.ghost{background:transparent;color:var(--tx);border:1px solid var(--bd)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.err{color:var(--bad);font-size:13px;min-height:18px}
+#app{display:grid;grid-template-columns:268px 1fr;min-height:100vh}
+aside{background:var(--navy);padding:26px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+aside .logo{padding:0 10px 26px}
+.nav{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;color:#b8cdda;background:none;border:0;text-align:left;width:100%}
+.nav:hover{background:var(--navy2)}
+.nav.on{background:var(--acc);color:#1b1b1b;font-weight:600}
+.nav small{display:block;font-weight:400;opacity:.75;font-size:11.5px}
+.sp{flex:1}
+header{height:64px;background:var(--card);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:16px;padding:0 32px;position:sticky;top:0;z-index:5}
+header .t{color:var(--mu);flex:1}
+.av{width:34px;height:34px;border-radius:50%;background:var(--acc);color:#1b1b1b;display:grid;place-items:center;font-weight:700}
+main{padding:28px 32px 90px;max-width:1240px}
+main h2{font-size:24px;margin-bottom:14px}
+.sec{margin-bottom:30px}
+.sec>h3{font-size:18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);padding:16px}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:28px}
+.stats b{font:600 28px Georgia,serif;display:block}
+.stats span{color:var(--mu);font-size:13px}
+.bk{cursor:pointer;display:grid;gap:8px;background:none;border:0;text-align:left;padding:0}
+.cv{aspect-ratio:2/3;border-radius:10px;padding:12px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 6px 16px rgba(11,43,61,.22)}
+.cv b{font:600 15px/1.2 Georgia,serif}.cv small{opacity:.8;font-size:11px}
+.bk .n{font-weight:600;font-size:14px;line-height:1.25}.bk .a{color:var(--mu);font-size:12.5px}
+.why{font-size:11.5px;color:var(--ok)}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.chip{background:var(--navy2);color:#fff;border:0;border-radius:12px;padding:14px;text-align:left;display:flex;justify-content:space-between;align-items:center}
+.chip b{color:var(--acc);font:600 22px Georgia,serif}
+.chip:hover{background:var(--acc);color:#1b1b1b}.chip:hover b{color:#1b1b1b}
+.loan{display:flex;align-items:center;gap:14px;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--bd);flex-wrap:wrap}
+.loan:last-child{border:0}
+.cd{font:600 15px ui-monospace,Menlo,monospace;color:var(--ok)}.cd.warn{color:#c98a00}.cd.late{color:var(--bad)}
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.tab{background:none;border:1px solid var(--bd);padding:7px 15px;border-radius:20px;color:var(--mu)}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.bar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}.bar input{flex:1;min-width:200px}.bar select{width:auto}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.sw{display:flex;gap:10px}.sw button{width:34px;height:34px;border-radius:50%;border:3px solid transparent}.sw button.on{border-color:var(--tx)}
+.ck{display:flex;flex-wrap:wrap;gap:8px}.ck label{flex-direction:row;align-items:center;gap:6px;background:var(--bg);padding:6px 12px;border-radius:20px;color:var(--tx)}.ck input{width:auto}
+dialog{border:0;border-radius:18px;padding:26px;max-width:560px;width:92%;background:var(--card);color:var(--tx)}
+dialog::backdrop{background:rgba(5,20,30,.55)}
+.mod{display:grid;grid-template-columns:140px 1fr;gap:20px}
+.tag{display:inline-block;background:var(--bg);border-radius:20px;padding:2px 10px;font-size:12px;margin:2px 4px 2px 0}
+#fab{position:fixed;right:24px;bottom:24px;width:56px;height:56px;border-radius:50%;background:var(--acc);border:0;font-size:24px;box-shadow:0 8px 22px rgba(0,0,0,.25);z-index:20}
+#chat{position:fixed;right:24px;bottom:92px;width:340px;max-width:calc(100% - 32px);height:440px;background:var(--card);border:1px solid var(--bd);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;z-index:20;box-shadow:0 12px 34px rgba(0,0,0,.25)}
+#chat h4{background:var(--navy);color:#fff;padding:12px 16px;font:600 16px Georgia,serif}
+#msgs{flex:1;overflow:auto;padding:12px;display:grid;gap:8px;align-content:start}
+.m{padding:8px 12px;border-radius:12px;max-width:85%;font-size:14px}.m.b{background:var(--bg)}.m.u{background:var(--navy);color:#fff;justify-self:end}
+#chat form{display:flex;gap:6px;padding:10px;border-top:1px solid var(--bd)}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 20px;border-radius:10px;z-index:50}
+.menu{display:none}
+@media(max-width:860px){#auth{grid-template-columns:1fr}.auth-l{display:none}#app{grid-template-columns:1fr}aside{position:fixed;inset:0 auto 0 0;width:268px;z-index:30;transform:translateX(-100%);transition:transform .2s}aside.open{transform:none}.menu{display:block;background:none;border:0;font-size:22px}header,main{padding-left:16px;padding-right:16px}.mod{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="bk" viewBox="0 0 32 32"><path d="M3 6h9c2 0 4 1 4 3v17c0-2-2-3-4-3H3zM29 6h-9c-2 0-4 1-4 3v17c0-2 2-3 4-3h9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 10h5M7 14h5M24 10h-5M24 14h-5" stroke="currentColor" stroke-width="1.6"/></symbol></svg>
+
+<section id="auth" class="hide">
+ <div class="auth-l">
+  <div class="logo"><svg><use href="#bk"/></svg>Bibliotheke</div>
+  <div><h1>Encontre o livro certo e fontes de estudo em que você pode confiar.</h1><p>Consulte o acervo, acompanhe os prazos de devolução e receba indicações feitas para o seu perfil.</p></div>
+  <small style="color:#7f9aab">Projeto acadêmico · Recife, PE</small>
+ </div>
+ <div class="auth-r">
+  <form id="fa" novalidate>
+   <h2 id="at">Entrar</h2>
+   <label id="nm" class="hide">Nome<input id="an" autocomplete="name" maxlength="60"></label>
+   <label>E-mail<input id="ae" type="email" autocomplete="email" required></label>
+   <label>Senha<input id="ap" type="password" autocomplete="current-password" required></label>
+   <div class="err" id="ar" role="alert"></div>
+   <button class="btn" id="ab">Entrar</button>
+   <button type="button" class="btn ghost" id="as">Criar conta</button>
+  </form>
+ </div>
+</section>
+
+<div id="app" class="hide">
+ <aside id="sb">
+  <div class="logo"><svg><use href="#bk"/></svg>Bibliotheke</div>
+  <button class="nav" data-v="dashboard">▦ <span>Dashboard<small>Página inicial</small></span></button>
+  <button class="nav" data-v="acervo">❑ <span>Acervo<small>Livros, autores, editoras, empréstimos</small></span></button>
+  <button class="nav" data-v="dados">☰ <span>Dados acadêmicos<small>Seu cadastro</small></span></button>
+  <button class="nav" data-v="config">⚙ <span>Configurações<small>Perfil e aparência</small></span></button>
+  <div class="sp"></div>
+  <button class="nav" id="out">⇥ <span>Sair</span></button>
+ </aside>
+ <div>
+  <header><button class="menu" id="mn" aria-label="Menu">☰</button><div class="t">Gestão da biblioteca</div><div class="av" id="av"></div></header>
+  <main id="mainc"></main>
+ </div>
+</div>
+
+<button id="fab" aria-label="Assistente virtual" class="hide">💬</button>
+<div id="chat" class="hide"><h4>Assistente Bibliotheke</h4><div id="msgs"></div><form id="cf"><input id="ci" placeholder="Pergunte algo…" autocomplete="off"><button class="btn sm">Enviar</button></form></div>
+<dialog id="dg"></dialog>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const K='bibliotheke_db_v1',DAY=864e5,LOAN=14*DAY;
+let db={users:{},ses:null,exp:0};
+const save=()=>{};
+const me=()=>db.users[db.ses];
+const GC={Literatura:'#8b3a3a',História:'#8a5a2b',Exatas:'#2b6f8a',Tecnologia:'#2f6b4f',Educação:'#6b4a8a',Economia:'#7a6a1f',Filosofia:'#4a4f8a',Biologia:'#3a7a3a'};
+const GEN=Object.keys(GC);
+// [id,título,autor,editora,gênero,ano,exemplares,popularidade,resumo,tópicos]
+const BOOKS=[[1,'Dom Casmurro','Machado de Assis','Penguin-Companhia','Literatura',1899,3,95,'Bentinho narra a dúvida sobre a fidelidade de Capitu, em um clássico do Realismo brasileiro.','Narrador não confiável;Realismo;Ciúme'],
+[2,'Memórias Póstumas de Brás Cubas','Machado de Assis','Penguin-Companhia','Literatura',1881,2,80,'Um defunto autor conta a própria vida com ironia e humor ácido.','Ironia;Sátira social;Realismo'],
+[3,'Vidas Secas','Graciliano Ramos','Record','Literatura',1938,4,85,'A luta de uma família de retirantes no sertão nordestino.','Regionalismo;Seca;Desigualdade'],
+[4,'Grande Sertão: Veredas','Guimarães Rosa','Nova Fronteira','Literatura',1956,2,60,'Riobaldo relata sua vida de jagunço e o pacto com o diabo.','Linguagem inventiva;Sertão;Amor'],
+[5,'Sapiens','Yuval Noah Harari','L&PM','História',2011,5,98,'Uma história da humanidade, da Revolução Cognitiva aos dias atuais.','Revolução Agrícola;Mitos coletivos;Ciência'],
+[6,'Casa-Grande & Senzala','Gilberto Freyre','Global','História',1933,2,55,'Estudo clássico sobre a formação da sociedade brasileira, escrito por um pernambucano.','Formação social;Nordeste;Miscigenação'],
+[7,'Cálculo, Vol. 1','James Stewart','Cengage','Exatas',2016,6,70,'Limites, derivadas e integrais com exercícios graduais.','Limites;Derivadas;Integrais'],
+[8,'Curso de Física Básica, Vol. 1','H. Moysés Nussenzveig','Blucher','Exatas',2013,4,65,'Mecânica explicada com rigor e clareza para a graduação.','Leis de Newton;Energia;Gravitação'],
+[9,'Algoritmos: Teoria e Prática','Thomas Cormen','GEN LTC','Tecnologia',2012,3,88,'A referência sobre estruturas de dados e análise de algoritmos.','Ordenação;Grafos;Complexidade'],
+[10,'Código Limpo','Robert C. Martin','Alta Books','Tecnologia',2009,4,90,'Práticas para escrever software legível e fácil de manter.','Nomes claros;Funções pequenas;Testes'],
+[11,'Python Fluente','Luciano Ramalho','Novatec','Tecnologia',2023,3,86,'Python idiomático: estruturas de dados, funções e programação orientada a objetos.','Estruturas de dados;Iteradores;Async'],
+[12,'Pedagogia do Oprimido','Paulo Freire','Paz e Terra','Educação',1968,4,92,'Obra central do educador pernambucano sobre educação libertadora.','Educação popular;Diálogo;Consciência crítica'],
+[13,'Metodologia do Trabalho Científico','Antônio Joaquim Severino','Cortez','Educação',2016,5,75,'Guia para fichamentos, resumos, artigos e monografias.','ABNT;Pesquisa;Redação acadêmica'],
+[14,'A Riqueza das Nações','Adam Smith','Martins Fontes','Economia',1776,2,50,'Fundamentos da economia clássica: divisão do trabalho e livre mercado.','Divisão do trabalho;Mercado;Valor'],
+[15,'O Mundo de Sofia','Jostein Gaarder','Companhia das Letras','Filosofia',1991,3,89,'Um romance que apresenta a história da filosofia ocidental.','Filosofia grega;Iluminismo;Ética'],
+[16,'A Origem das Espécies','Charles Darwin','Martin Claret','Biologia',1859,2,72,'A teoria da evolução por seleção natural.','Seleção natural;Adaptação;Evolução']].map(a=>({id:a[0],t:a[1],a:a[2],p:a[3],g:a[4],y:a[5],c:a[6],pop:a[7],d:a[8],tp:a[9].split(';')}));
+const SITES=[['SciELO','https://www.scielo.org','Artigos científicos revisados por pares, em acesso aberto.'],['Periódicos CAPES','https://www.periodicos.capes.gov.br','Maior acervo científico do país (acesso via instituição).'],['BDTD','https://bdtd.ibict.br','Teses e dissertações de universidades brasileiras.'],['Domínio Público','https://dominiopublico.mec.gov.br','Obras literárias e científicas de acesso livre.'],['Khan Academy','https://pt.khanacademy.org','Aulas gratuitas de matemática, ciências e economia.'],['Google Acadêmico','https://scholar.google.com.br','Busca de trabalhos acadêmicos e citações.']];
+const book=id=>BOOKS.find(b=>b.id==id);
+const act=u=>u.loans.filter(l=>!l.ret);
+let AV={};const avail=b=>AV[b.id]??b.c;
+const cover=b=>`<div class="cv" style="background:linear-gradient(160deg,${GC[b.g]},#0b2b3d)"><b>${esc(b.t)}</b><small>${esc(b.a)}</small></div>`;
+const card=(b,why)=>`<button class="bk" data-a="open" data-id="${b.id}">${cover(b)}<div><div class="n">${esc(b.t)}</div><div class="a">${esc(b.a)}</div>${why?`<div class="why">${esc(why)}</div>`:''}</div></button>`;
+const toast=m=>{const e=document.createElement('div');e.id='toast';e.textContent=m;document.body.append(e);setTimeout(()=>e.remove(),2200)};
+
+// ---------- Segurança: hash + sal, bloqueio por tentativas, sessão com validade ----------
+async function hash(p,s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s+p));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+let signup=false;
+const setMode=m=>{signup=m;$('#at').textContent=m?'Criar conta':'Entrar';$('#ab').textContent=m?'Criar conta':'Entrar';$('#as').textContent=m?'Já tenho conta':'Criar conta';$('#nm').classList.toggle('hide',!m);$('#ap').autocomplete=m?'new-password':'current-password';$('#ar').textContent=''};
+$('#as').onclick=()=>setMode(!signup);
+async function api(path,method='GET',body){const r=await fetch('/api'+path,{method,headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'Erro no servidor. Tente novamente.'),{st:r.status});return d}
+function setState(s){db.users={[s.user.email]:s.user};db.ses=s.user.email;db.exp=Date.now()+2*36e5;AV=s.avail;REC=s.recs}
+async function call(p,m,b){try{setState(await api(p,m,b));return true}catch(e){if(e.st==401){db.ses=null;boot()}toast(e.message);return false}}
+$('#fa').onsubmit=async e=>{e.preventDefault();const er=$('#ar');er.textContent='';
+ try{setState(await api(signup?'/register':'/login','POST',{email:$('#ae').value.trim(),senha:$('#ap').value,nome:$('#an').value.trim()}));$('#fa').reset();boot()}catch(x){er.textContent=x.message}};
+$('#out').onclick=async()=>{await api('/logout','POST').catch(()=>{});db.ses=null;boot()};
+
+// ---------- Recomendação por afinidade (gênero, autor, interesses, popularidade) ----------
+let REC=[];const recs=(u,n=5)=>REC.slice(0,n).map(x=>({b:book(x.id),why:x.why}));
+
+// ---------- Contador de prazo ----------
+const fmt=ms=>{const s=Math.abs(ms)/1e3|0,d=s/86400|0,h=s%86400/3600|0,m=s%3600/60|0,x=s%60,p=v=>String(v).padStart(2,'0');return`${d}d ${p(h)}:${p(m)}:${p(x)}`};
+const cdc=l=>{const r=l.due-Date.now();return r<0?'late':r<2*DAY?'warn':''};
+const cdHtml=l=>`<span class="cd ${cdc(l)}" data-due="${l.due}">${l.due<Date.now()?'Atrasado ':''}${fmt(l.due-Date.now())}</span>`;
+setInterval(()=>document.querySelectorAll('[data-due]').forEach(e=>{const r=+e.dataset.due-Date.now();e.className='cd '+(r<0?'late':r<2*DAY?'warn':'');e.textContent=(r<0?'Atrasado ':'')+fmt(r)}),1000);
+const loanRow=l=>{const b=book(l.b);return`<div class="loan"><div><b>${esc(b.t)}</b><div class="a" style="color:var(--mu);font-size:13px">Devolver até ${new Date(l.due).toLocaleDateString('pt-BR')}</div></div>${l.ret?`<span class="tag">Devolvido em ${new Date(l.ret).toLocaleDateString('pt-BR')}</span>`:`${cdHtml(l)}<div class="row" style="gap:8px"><button class="btn ghost sm" data-a="renew" data-id="${l.id}" ${l.renewed?'disabled':''}>${l.renewed?'Já renovado':'Renovar +7 dias'}</button><button class="btn sm" data-a="ret" data-id="${l.id}">Devolver</button></div>`}</div>`};
+
+// ---------- Telas ----------
+let view='dashboard',tab='livros',q='',gen='';
+const V={
+dashboard(u){const A=act(u),next=A.sort((x,y)=>x.due-y.due)[0],r=recs(u);
+ return`<h2>Olá, ${esc(u.p.nome.split(' ')[0])}</h2>
+ <div class="stats"><div class="card"><b>${A.length}</b><span>empréstimos ativos</span></div><div class="card"><b>${u.favs.length}</b><span>livros favoritos</span></div><div class="card"><b>${next?cdHtml(next):'—'}</b><span>${next?'até a próxima devolução':'nenhum prazo em aberto'}</span></div></div>
+ <div class="sec"><h3>Empréstimos e prazos</h3><div class="card">${A.length?A.map(loanRow).join(''):'<p style="color:var(--mu)">Você não tem livros emprestados. Escolha um nas indicações abaixo.</p>'}</div></div>
+ <div class="sec"><h3>Indicados para você</h3><div class="grid">${r.map(x=>card(x.b,x.why)).join('')}</div></div>
+ <div class="sec"><h3>Assuntos</h3><div class="chips">${GEN.map(g=>`<button class="chip" data-a="gen" data-g="${g}">${g}<b>${BOOKS.filter(b=>b.g==g).length}</b></button>`).join('')}</div></div>
+ <div class="sec"><h3>Novidades no acervo</h3><div class="grid">${[...BOOKS].sort((a,b)=>b.y-a.y).slice(0,6).map(b=>card(b)).join('')}</div></div>`},
+acervo(u){const T={livros:'Livros',autores:'Autores',editoras:'Editoras',emp:'Empréstimos',estudo:'Sites de estudo'};let body='';
+ if(tab=='livros'){const L=BOOKS.filter(b=>(!gen||b.g==gen)&&(!q||(b.t+b.a+b.p+b.g).toLowerCase().includes(q.toLowerCase())));
+  body=`<div class="bar"><input id="sq" placeholder="Buscar por título, autor ou editora" value="${esc(q)}"><select id="sg"><option value="">Todos os assuntos</option>${GEN.map(g=>`<option ${g==gen?'selected':''}>${g}</option>`).join('')}</select></div><div class="grid">${L.map(b=>card(b)).join('')||'<p>Nenhum livro encontrado. Tente outro termo.</p>'}</div>`}
+ if(tab=='autores'||tab=='editoras'){const k=tab=='autores'?'a':'p',S=[...new Set(BOOKS.map(b=>b[k]))].sort();body=`<div class="chips">${S.map(s=>`<button class="chip" data-a="q" data-q="${esc(s)}">${esc(s)}<b>${BOOKS.filter(b=>b[k]==s).length}</b></button>`).join('')}</div>`}
+ if(tab=='emp')body=`<div class="card">${u.loans.length?[...u.loans].reverse().map(loanRow).join(''):'Você ainda não fez empréstimos.'}</div>`;
+ if(tab=='estudo')body=`<div class="chips" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">${SITES.map(s=>`<a class="card" style="text-decoration:none;color:inherit" href="${s[1]}" target="_blank" rel="noopener noreferrer"><b>${s[0]}</b><div style="color:var(--mu);font-size:13.5px">${s[2]}</div></a>`).join('')}</div>`;
+ return`<h2>Acervo</h2><div class="tabs">${Object.entries(T).map(([k,v])=>`<button class="tab ${k==tab?'on':''}" data-a="tab" data-k="${k}">${v}</button>`).join('')}</div>${body}`},
+dados(u){const p=u.p;return`<h2>Dados acadêmicos</h2><form class="card" id="fd"><div class="form">
+ <label>Nome completo<input name="nome" value="${esc(p.nome)}" maxlength="60" required></label><label>Instituição<input name="inst" value="${esc(p.inst)}" maxlength="80"></label>
+ <label>Curso<input name="curso" value="${esc(p.curso)}" maxlength="80"></label><label>Matrícula<input name="mat" value="${esc(p.mat)}" maxlength="20"></label>
+ <label>Semestre<select name="sem"><option value="">Selecione</option>${[...Array(12)].map((_,i)=>`<option ${p.sem==i+1?'selected':''}>${i+1}</option>`).join('')}</select></label></div>
+ <p style="margin:18px 0 8px;color:var(--mu)">Assuntos de interesse (usados nas indicações)</p><div class="ck">${GEN.map(g=>`<label><input type="checkbox" name="int" value="${g}" ${p.int.includes(g)?'checked':''}>${g}</label>`).join('')}</div>
+ <p style="margin-top:18px"><button class="btn">Salvar dados</button></p></form>`},
+config(u){return`<h2>Configurações</h2><div class="stats" style="grid-template-columns:1fr"><div class="card"><h3>Aparência</h3><p style="color:var(--mu);margin:6px 0 12px">Tema e cor de destaque do sistema.</p>
+ <div class="row" style="margin-bottom:14px"><button class="btn ${u.prefs.t=='light'?'':'ghost'} sm" data-a="theme" data-t="light">Claro</button><button class="btn ${u.prefs.t=='dark'?'':'ghost'} sm" data-a="theme" data-t="dark">Escuro</button></div>
+ <div class="sw">${['#f5c542','#4cc2a8','#ff8a65','#7aa2ff','#e56b9b'].map(c=>`<button style="background:${c}" class="${u.prefs.acc==c?'on':''}" data-a="acc" data-c="${c}" aria-label="Cor ${c}"></button>`).join('')}</div></div>
+ <div class="card"><h3>Conta</h3><p style="color:var(--mu);margin:6px 0 12px">${esc(u.email)}</p><form id="fp" class="form" style="max-width:520px"><label>Nova senha<input type="password" id="np" autocomplete="new-password" placeholder="Mínimo 8 caracteres"></label><div style="align-self:end"><button class="btn sm">Alterar senha</button></div></form><div class="err" id="pe"></div></div></div>`}};
+
+function render(){const u=me();if(!u)return;document.documentElement.dataset.t=u.prefs.t;document.documentElement.style.setProperty('--acc',u.prefs.acc);
+ $('#av').textContent=u.p.nome[0].toUpperCase();document.querySelectorAll('.nav[data-v]').forEach(n=>n.classList.toggle('on',n.dataset.v==view));$('#mainc').innerHTML=V[view](u)}
+function boot(){const ok=db.ses&&db.users[db.ses]&&db.exp>Date.now();if(!ok)db.ses=null;$('#auth').classList.toggle('hide',!!ok);['#app','#fab'].forEach(s=>$(s).classList.toggle('hide',!ok));$('#chat').classList.add('hide');if(ok)render();else document.documentElement.dataset.t='light'}
+
+// ---------- Ações ----------
+function openBook(id,quiet){const u=me(),b=book(id),av=avail(b),has=act(u).some(l=>l.b==id);if(!quiet){u.views[id]=(u.views[id]||0)+1;api('/views/'+id,'POST').catch(()=>{})}
+ $('#dg').innerHTML=`<div class="mod"><div>${cover(b)}</div><div><h3 style="font-size:22px">${esc(b.t)}</h3><p style="color:var(--mu)">${esc(b.a)} · ${esc(b.p)} · ${b.y}</p><p style="margin:10px 0">${esc(b.d)}</p><div>${b.tp.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div><p style="margin:10px 0;color:${av?'var(--ok)':'var(--bad)'}">${av?av+' exemplar(es) disponível(is)':'Sem exemplares no momento'}</p>
+ <div class="row" style="gap:8px"><button class="btn acc" data-a="borrow" data-id="${id}" ${av&&!has?'':'disabled'}>${has?'Já emprestado':'Emprestar por 14 dias'}</button><button class="btn ghost" data-a="fav" data-id="${id}">${u.favs.includes(id)?'★ Remover dos favoritos':'☆ Favoritar'}</button><button class="btn ghost" data-a="close">Fechar</button></div></div></div>`;if(!$('#dg').open)$('#dg').showModal()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a],[data-v],#fab');if(!t)return;const u=me(),d=t.dataset,id=+d.id;
+ if(t.id=='fab')return $('#chat').classList.toggle('hide');
+ if(d.v){view=d.v;$('#sb').classList.remove('open');return render()}
+ const A={open:()=>openBook(id),close:()=>$('#dg').close(),
+ borrow:async()=>{if(await call('/loans','POST',{book_id:id})){$('#dg').close();toast('Empréstimo feito. Devolva em 14 dias.')}},
+ ret:async()=>{if(await call('/loans/'+id+'/return','POST'))toast('Livro devolvido. Obrigado!')},
+ renew:async()=>{if(await call('/loans/'+id+'/renew','POST'))toast('Prazo renovado em 7 dias.')},
+ fav:async()=>{if(await call('/favorites/'+id,'POST'))openBook(id,1)},
+ gen:()=>{view='acervo';tab='livros';gen=d.g;q=''},q:()=>{tab='livros';q=d.q;gen=''},tab:()=>{tab=d.k},
+ theme:()=>call('/me','PUT',{prefs:{t:d.t}}),acc:()=>call('/me','PUT',{prefs:{acc:d.c}})};
+ if(A[d.a])Promise.resolve(A[d.a]()).then(render)});
+document.addEventListener('input',e=>{if(e.target.id=='sq'){q=e.target.value;const p=e.target.selectionStart;render();const i=$('#sq');i.focus();i.setSelectionRange(p,p)}if(e.target.id=='sg'){gen=e.target.value;render()}});
+document.addEventListener('submit',async e=>{
+ if(e.target.id=='fd'){e.preventDefault();const f=new FormData(e.target);if(await call('/me','PUT',{p:{nome:f.get('nome'),inst:f.get('inst'),curso:f.get('curso'),mat:f.get('mat'),sem:f.get('sem'),int:f.getAll('int')}})){render();toast('Dados salvos.')}}
+ if(e.target.id=='fp'){e.preventDefault();try{await api('/password','POST',{senha:$('#np').value});$('#np').value='';$('#pe').textContent='';toast('Senha alterada.')}catch(x){$('#pe').textContent=x.message}}});
+$('#mn').onclick=()=>$('#sb').classList.toggle('open');
+
+// ---------- Assistente virtual ----------
+const say=(t,c)=>{const m=document.createElement('div');m.className='m '+c;m.textContent=t;$('#msgs').append(m);$('#msgs').scrollTop=1e9};
+
+$('#cf').onsubmit=async e=>{e.preventDefault();const v=$('#ci').value.trim();if(!v)return;say(v,'u');$('#ci').value='';
+ const w=document.createElement('div');w.className='m b';w.textContent='…';$('#msgs').append(w);
+ try{w.textContent=(await api('/chat','POST',{msg:v})).reply}catch(x){w.textContent=x.st==401?'Sua sessão expirou. Entre novamente.':x.message;if(x.st==401){db.ses=null;boot()}}$('#msgs').scrollTop=1e9};
+say('Olá! Sou o assistente da biblioteca. Posso buscar livros, mostrar seus prazos e fazer indicações.','b');
+$('#dg').addEventListener('click',e=>{if(e.target==$('#dg'))$('#dg').close()});
+api('/state').then(setState).catch(()=>{}).finally(boot);
+</script>
+</body>
+</html>
