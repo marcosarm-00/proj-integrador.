@@ -246,7 +246,42 @@ $('#cf').onsubmit=async e=>{e.preventDefault();const v=$('#ci').value.trim();if(
  try{w.textContent=(await api('/chat','POST',{msg:v})).reply}catch(x){w.textContent=x.st==401?'Sua sessão expirou. Entre novamente.':x.message;if(x.st==401){db.ses=null;boot()}}$('#msgs').scrollTop=1e9};
 say('Olá! Sou o assistente da biblioteca. Posso buscar livros, mostrar seus prazos e fazer indicações.','b');
 $('#dg').addEventListener('click',e=>{if(e.target==$('#dg'))$('#dg').close()});
-api('/state').then(setState).catch(()=>{}).finally(boot);
+api('/state').then(s=>setState(s)).catch(()=>{}).finally(boot);
+</script>
+ <script>
+let ADM=null,loading=false;
+const nb=document.createElement('button');
+nb.className='nav hide';nb.dataset.v='admin';nb.textContent='★ Administração';
+$('#sb .sp').before(nb);
+
+const baseState=setState;
+setState=s=>{
+ BOOKS.splice(0,BOOKS.length,...s.books.map(b=>({id:b.id,t:b.titulo,a:b.autor,p:b.editora||'',g:b.genero,y:b.ano||'',c:b.exemplares,pop:b.popularidade,d:b.resumo||'',tp:(b.topicos||'').split(';').filter(Boolean),l:b.link})));
+ baseState(s);ADM=null;
+ nb.classList.toggle('hide',!s.user.admin);
+ if(!s.user.admin&&view=='admin')view='dashboard';
+};
+
+const baseOpen=openBook;
+openBook=(id,quiet)=>{baseOpen(id,quiet);const b=book(id);
+ if(b.l&&!LER[id])$('#dg .row').insertAdjacentHTML('afterbegin',`<a class="btn" style="text-decoration:none" href="${esc(b.l)}" target="_blank" rel="noopener noreferrer">Ler online</a>`)};
+
+async function load(){if(loading)return;loading=true;
+ try{ADM=await api('/admin');render()}catch(e){toast(e.message)}loading=false}
+
+V.admin=()=>{if(!ADM){load();return'<p>Carregando…</p>'}
+ return`<h2>Administração</h2><div class="sec"><h3>Empréstimos ativos</h3><div class="card">${ADM.map(x=>`<div class="loan"><div><b>${esc(x.titulo)}</b><div>${esc(x.nome)} · ${esc(x.email)}</div></div><span class="cd ${x.atraso?'late':''}">${x.prazo}</span><button class="btn sm" data-adm="${x.id}">Registrar devolução</button></div>`).join('')||'Nenhum.'}</div></div>
+ <div class="sec"><h3>Cadastrar livro</h3><form class="card" id="fb"><div class="form">
+ <label>Título<input name="titulo" required></label><label>Autor<input name="autor" required></label>
+ <label>Editora<input name="editora"></label><label>Assunto<select name="genero">${GEN.map(g=>`<option>${g}</option>`).join('')}</select></label>
+ <label>Ano<input name="ano" type="number" required></label><label>Exemplares<input name="exemplares" type="number" min="1" value="1"></label>
+ <label>Link de leitura (opcional)<input name="link"></label></div><p style="margin-top:14px"><button class="btn">Cadastrar</button></p></form></div>`};
+
+const refresh=async()=>{setState(await api('/state'));render()};
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-adm]');if(!t)return;
+ try{await api('/admin/loans/'+t.dataset.adm+'/return','POST');await refresh();toast('Devolução registrada.')}catch(x){toast(x.message)}});
+document.addEventListener('submit',async e=>{if(e.target.id!='fb')return;e.preventDefault();
+ try{await api('/admin/books','POST',Object.fromEntries(new FormData(e.target)));await refresh();toast('Livro cadastrado.')}catch(x){toast(x.message)}});
 </script>
 </body>
 </html>
