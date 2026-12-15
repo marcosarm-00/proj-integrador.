@@ -177,8 +177,7 @@ $('#fa').onsubmit=async e=>{e.preventDefault();const er=$('#ar');er.textContent=
 $('#out').onclick=async()=>{await api('/logout','POST').catch(()=>{});db.ses=null;boot()};
 
 // ---------- Recomendação por afinidade (gênero, autor, interesses, popularidade) ----------
-let REC=[];const recs=(u,n=5)=>REC.slice(0,n).map(x=>({b:book(x.id),why:x.why}));
-
+let REC=[];const recs=(u,n=5)=>REC.map(x=>({b:book(x.id),why:x.why})).filter(x=>x.b).slice(0,n);
 // ---------- Contador de prazo ----------
 const fmt=ms=>{const s=Math.abs(ms)/1e3|0,d=s/86400|0,h=s%86400/3600|0,m=s%3600/60|0,x=s%60,p=v=>String(v).padStart(2,'0');return`${d}d ${p(h)}:${p(m)}:${p(x)}`};
 const cdc=l=>{const r=l.due-Date.now();return r<0?'late':r<2*DAY?'warn':''};
