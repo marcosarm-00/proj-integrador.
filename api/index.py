@@ -299,7 +299,7 @@ def chat(uid):
         if rows:
             return r("Encontrei: " + "; ".join(f"{x['titulo']} ({x['autor']}, {'disponível' if x['n'] > 0 else 'indisponível'})" for x in rows) + ".")
     return r("Não achei isso no acervo. Posso ajudar com busca de livros, prazos de devolução, indicações, como emprestar e horários.")
-    def admin(f):
+def admin(f):
     @wraps(f)
     @auth
     def w(uid, *a, **k):
