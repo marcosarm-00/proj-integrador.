@@ -118,7 +118,9 @@ def state(uid):
             "p": {"nome": u["nome"], "inst": u["instituicao"], "curso": u["curso"], "mat": u["matricula"],
                   "sem": u["semestre"], "int": u["interesses"] or []},
             "prefs": {"t": u["tema"], "acc": u["cor"]}}
-    return {"user": user, "avail": avail, "recs": recs(u, loans, favs, views)}
+    user["admin"] = u["papel"] == "admin"
+    books = q("SELECT * FROM livros ORDER BY id")
+    return {"user": user, "avail": avail, "recs": recs(u, loans, favs, views), "books": books}
 
 
 # ---------- Conta ----------
@@ -297,3 +299,43 @@ def chat(uid):
         if rows:
             return r("Encontrei: " + "; ".join(f"{x['titulo']} ({x['autor']}, {'disponível' if x['n'] > 0 else 'indisponível'})" for x in rows) + ".")
     return r("Não achei isso no acervo. Posso ajudar com busca de livros, prazos de devolução, indicações, como emprestar e horários.")
+    def admin(f):
+    @wraps(f)
+    @auth
+    def w(uid, *a, **k):
+        if q("SELECT papel FROM usuarios WHERE id=%s", (uid,), True)["papel"] != "admin":
+            raise Erro("Acesso restrito.", 403)
+        return f(*a, **k)
+    return w
+
+
+@app.get("/api/admin")
+@admin
+def painel():
+    return jsonify(q("""SELECT e.id, u.nome, u.email, l.titulo, e.prazo < now() AS atraso,
+        to_char(e.prazo, 'DD/MM/YYYY') AS prazo FROM emprestimos e
+        JOIN usuarios u ON u.id=e.usuario_id JOIN livros l ON l.id=e.livro_id
+        WHERE e.devolucao IS NULL ORDER BY e.prazo"""))
+
+
+@app.post("/api/admin/loans/<int:lid>/return")
+@admin
+def baixa(lid):
+    q("UPDATE emprestimos SET devolucao=now() WHERE id=%s AND devolucao IS NULL", (lid,))
+    return jsonify(ok=True)
+
+
+@app.post("/api/admin/books")
+@admin
+def novo_livro():
+    d = body()
+    titulo, autor, link = (str(d.get(k) or "").strip() for k in ("titulo", "autor", "link"))
+    if not titulo or not autor or d.get("genero") not in GENEROS:
+        raise Erro("Preencha título, autor e assunto.")
+    if link and not link.startswith("https://"):
+        raise Erro("O link deve começar com https://")
+    q("""INSERT INTO livros (id,titulo,autor,editora,genero,ano,exemplares,link)
+         SELECT COALESCE(MAX(id),0)+1,%s,%s,%s,%s,%s,%s,%s FROM livros""",
+      (titulo, autor, str(d.get("editora") or "").strip(), d["genero"],
+       num(d.get("ano")), max(1, num(d.get("exemplares"))), link or None))
+    return jsonify(ok=True)
