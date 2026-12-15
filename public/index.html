@@ -152,7 +152,10 @@ const BOOKS=[[1,'Dom Casmurro','Machado de Assis','Penguin-Companhia','Literatur
 [13,'Metodologia do Trabalho Científico','Antônio Joaquim Severino','Cortez','Educação',2016,5,75,'Guia para fichamentos, resumos, artigos e monografias.','ABNT;Pesquisa;Redação acadêmica'],
 [14,'A Riqueza das Nações','Adam Smith','Martins Fontes','Economia',1776,2,50,'Fundamentos da economia clássica: divisão do trabalho e livre mercado.','Divisão do trabalho;Mercado;Valor'],
 [15,'O Mundo de Sofia','Jostein Gaarder','Companhia das Letras','Filosofia',1991,3,89,'Um romance que apresenta a história da filosofia ocidental.','Filosofia grega;Iluminismo;Ética'],
-[16,'A Origem das Espécies','Charles Darwin','Martin Claret','Biologia',1859,2,72,'A teoria da evolução por seleção natural.','Seleção natural;Adaptação;Evolução']].map(a=>({id:a[0],t:a[1],a:a[2],p:a[3],g:a[4],y:a[5],c:a[6],pop:a[7],d:a[8],tp:a[9].split(';')}));
+[16,'A Origem das Espécies','Charles Darwin','Martin Claret','Biologia',1859,2,72,'A teoria da evolução por seleção natural.','Seleção natural;Adaptação;Evolução'],
+[17,'Iracema','José de Alencar','Domínio público','Literatura',1865,3,70,'O romance entre a indígena Iracema e o português Martim.','Romantismo;Indianismo;Ceará'],
+[18,'Triste Fim de Policarpo Quaresma','Lima Barreto','Domínio público','Literatura',1915,3,75,'As desventuras de um patriota idealista no início da República.','Pré-Modernismo;Nacionalismo;Sátira']]
+const LER={1:55752,2:54829,17:67740,18:67535};
 const SITES=[['SciELO','https://www.scielo.org','Artigos científicos revisados por pares, em acesso aberto.'],['Periódicos CAPES','https://www.periodicos.capes.gov.br','Maior acervo científico do país (acesso via instituição).'],['BDTD','https://bdtd.ibict.br','Teses e dissertações de universidades brasileiras.'],['Domínio Público','https://dominiopublico.mec.gov.br','Obras literárias e científicas de acesso livre.'],['Khan Academy','https://pt.khanacademy.org','Aulas gratuitas de matemática, ciências e economia.'],['Google Acadêmico','https://scholar.google.com.br','Busca de trabalhos acadêmicos e citações.']];
 const book=id=>BOOKS.find(b=>b.id==id);
 const act=u=>u.loans.filter(l=>!l.ret);
